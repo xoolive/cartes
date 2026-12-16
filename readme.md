@@ -37,6 +37,8 @@ More in the [documentation](https://cartes-viz.github.io/gallery.html)
 
 ## Installation
 
+Python 3.12 or newer is required.
+
 Latest release:
 
 Recommended for beginners, with conda:
