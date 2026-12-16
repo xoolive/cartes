@@ -71,6 +71,20 @@
     "approach_light": { "color": "C3", "marker": "+" },
     "key": "navigationaid"
   },
+  "beacon": {
+    "VOR": { "color": "C0", "marker": "D", "markersize": 40 },
+    "DVOR": { "color": "C0", "marker": "D", "markersize": 40 },
+    "DVOR/DME": { "color": "C0", "marker": "D", "markersize": 40 },
+    "DME": { "color": "C1", "marker": "^", "markersize": 35 },
+    "NDB": { "color": "C2", "marker": "s", "markersize": 30 },
+    "ILS": { "color": "C3", "marker": "|", "markersize": 45 },
+    "LOC": { "color": "C3", "marker": "|", "markersize": 45 },
+    "GS": { "color": "C3", "marker": "_", "markersize": 45 },
+    "OM": { "color": "0.4", "marker": ".", "markersize": 20 },
+    "MM": { "color": "0.5", "marker": ".", "markersize": 20 },
+    "IM": { "color": "0.6", "marker": ".", "markersize": 20 },
+    "key": "beacon:type"
+  },
   "construction": { "linestyle": "dashed", "color": "0.8" },
   "proposed": { "linestyle": "dashed", "color": "0.9" },
   "marking": { "color": "0.8", "linewidth": 0.2 },
