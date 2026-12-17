@@ -111,6 +111,7 @@ class Overpass:
     endpoints: ClassVar[list[str]] = [
         "https://overpass-api.de/api/interpreter",
         "https://overpass.private.coffee/api/interpreter",
+        "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
     ]
     endpoint = endpoints[0]
     data = OverpassDataDescriptor()
