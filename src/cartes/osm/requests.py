@@ -2,7 +2,6 @@ import hashlib
 import json
 import logging
 import os
-import time
 from pathlib import Path
 from typing import Any, Literal, Optional
 
@@ -86,7 +85,9 @@ def json_request(
 
     new_kwargs = kwargs.copy()
     if "data" in new_kwargs and isinstance(new_kwargs["data"], str):
-        new_kwargs["data"] = new_kwargs["data"].encode("utf-8")
+        # an Overpass query, form-encoded: the mirrors of overpass-api.de
+        # only accept the query in the data field of a form
+        new_kwargs["data"] = {"data": new_kwargs["data"]}
 
     response = client.request(
         method=method,
@@ -99,17 +100,6 @@ def json_request(
     if response.status_code == 403:  # forbidden for url
         msg = "Error 403: IP address may be blocked"
         _log.warning(msg)
-
-    if response.status_code == 504:  # gateway timeout
-        msg = f"Got status code {response.status_code}. Trying again soon..."
-        _log.warning(msg)
-        time.sleep(5)
-        return json_request(url, timeout=timeout, **kwargs)
-
-    if response.status_code == 429:  # too many requests
-        status = client.get("https://overpass-api.de/api/status")
-        status.raise_for_status()
-        print(status.content.decode())
 
     response.raise_for_status()
 

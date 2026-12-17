@@ -7,6 +7,7 @@ from operator import itemgetter
 from typing import (
     Any,
     Callable,
+    ClassVar,
     Dict,
     Iterator,
     List,
@@ -16,6 +17,7 @@ from typing import (
 )
 
 import geopandas as gpd
+import httpx
 import networkx as nx
 from tqdm import tqdm
 
@@ -104,7 +106,13 @@ class OverpassDataDescriptor(Descriptor[gpd.GeoDataFrame]):
 
 
 class Overpass:
-    endpoint = "http://www.overpass-api.de/api/interpreter"
+    #: The Overpass API instances, tried in order: the next one is used when
+    #: one refuses the request or fails (HTTP 406, 429, 5xx, network errors).
+    endpoints: ClassVar[list[str]] = [
+        "https://overpass-api.de/api/interpreter",
+        "https://overpass.private.coffee/api/interpreter",
+    ]
+    endpoint = endpoints[0]
     data = OverpassDataDescriptor()
 
     def __init__(self, json: JSONType, data: Optional[gpd.GeoDataFrame] = None):
@@ -179,8 +187,25 @@ class Overpass:
     ) -> "Overpass":
         if query is None:
             query = cls.build_query(*args, **kwargs)
-        res = json_request(url=Overpass.endpoint, data=query)
-        return Overpass(res)
+        endpoints: list[str] = [Overpass.endpoint] + [
+            url for url in Overpass.endpoints if url != Overpass.endpoint
+        ]
+        error: Optional[Exception] = None
+        for url in endpoints:
+            try:
+                res = json_request(url=url, data=query)
+            except httpx.HTTPStatusError as exc:
+                status = exc.response.status_code
+                if status not in (406, 429) and status < 500:
+                    raise
+                error = exc
+            except (httpx.TransportError, ValueError) as exc:
+                error = exc  # ValueError: not JSON (an error page)
+            else:
+                return Overpass(res)
+            _log.warning(f"{url} failed ({error}), trying the next instance")
+        assert error is not None
+        raise error
 
     @staticmethod
     def build_query(*, out: str = "json", timeout: int = 180, **kwargs) -> str:
